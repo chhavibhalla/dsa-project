@@ -29,80 +29,88 @@ public:
         cout << "Enter Date (DD-MM-YYYY): ";
         cin >> date;
 
-        expenses.push_back(Expense(category, amount, date));
-        cout << "Expense Added Successfully!\n";
+        Expense e(category, amount, date);
+        expenses.push_back(e);
+
+        cout << "Expense Added!\n";
     }
 
     void viewExpenses() {
-        if (expenses.empty()) {
+        if (expenses.size() == 0) {
             cout << "No expenses found.\n";
             return;
         }
 
         cout << "\n---- All Expenses ----\n";
-        for (auto &e : expenses) {
-            cout << "Category: " << e.category
-                 << " | Amount: " << e.amount
-                 << " | Date: " << e.date << "\n";
+        for (int i = 0; i < expenses.size(); i++) {
+            cout << expenses[i].category << " | "
+                 << expenses[i].amount << " | "
+                 << expenses[i].date << "\n";
         }
     }
 
     void totalSpent() {
         double total = 0;
-        for (auto &e : expenses) total += e.amount;
-
+        for (int i = 0; i < expenses.size(); i++) {
+            total += expenses[i].amount;
+        }
         cout << "\nTotal Money Spent: " << total << "\n";
     }
 
     void sortByAmount() {
-        sort(expenses.begin(), expenses.end(),
-            [](Expense &a, Expense &b){ return a.amount < b.amount; });
-
-        cout << "Expenses sorted by amount!\n";
+        int n = expenses.size();
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - i - 1; j++) {
+                if (expenses[j].amount > expenses[j + 1].amount) {
+                    swap(expenses[j], expenses[j + 1]);
+                }
+            }
+        }
+        cout << "Sorted by amount!\n";
         viewExpenses();
     }
 
     void searchByCategory() {
         string cat;
-        cout << "Enter category to search: ";
+        cout << "Enter category: ";
         cin >> cat;
 
         bool found = false;
-        for (auto &e : expenses) {
-            if (e.category == cat) {
-                cout << "Found -> Amount: " << e.amount 
-                     << " | Date: " << e.date << "\n";
+        for (int i = 0; i < expenses.size(); i++) {
+            if (expenses[i].category == cat) {
+                cout << "Amount: " << expenses[i].amount
+                     << " | Date: " << expenses[i].date << "\n";
                 found = true;
             }
         }
 
-        if (!found) cout << "No expense found in this category.\n";
+        if (!found) {
+            cout << "No expenses in this category.\n";
+        }
     }
 };
 
 int main() {
-    ExpenseTracker tracker;
+    ExpenseTracker t;
     int choice;
 
     while (true) {
-        cout << "\n==== Expense Tracker Menu ====\n";
+        cout << "\n==== Expense Tracker ====\n";
         cout << "1. Add Expense\n";
-        cout << "2. View All Expenses\n";
-        cout << "3. Total Spending\n";
+        cout << "2. View Expenses\n";
+        cout << "3. Total Spent\n";
         cout << "4. Sort by Amount\n";
-        cout << "5. Search by Category\n";
+        cout << "5. Search Category\n";
         cout << "6. Exit\n";
         cout << "Enter choice: ";
         cin >> choice;
 
-        switch (choice) {
-            case 1: tracker.addExpense(); break;
-            case 2: tracker.viewExpenses(); break;
-            case 3: tracker.totalSpent(); break;
-            case 4: tracker.sortByAmount(); break;
-            case 5: tracker.searchByCategory(); break;
-            case 6: cout << "Exiting...\n"; return 0;
-            default: cout << "Invalid choice!\n";
-        }
+        if (choice == 1) t.addExpense();
+        else if (choice == 2) t.viewExpenses();
+        else if (choice == 3) t.totalSpent();
+        else if (choice == 4) t.sortByAmount();
+        else if (choice == 5) t.searchByCategory();
+        else if (choice == 6) break;
+        else cout << "Invalid choice!\n";
     }
 }
